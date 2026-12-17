@@ -530,10 +530,41 @@ Cette étape installe une application sur le téléphone, mais elle est **facult
 | Quoi | Comment |
 |---|---|
 | Home Assistant, go2rtc, cloudflared | Docker > Projet `foyer` > mettre à jour les images (ou **Arrêter** puis **Construire / Démarrer** avec récupération de la dernière image) |
-| Foyer | Remplace le dossier `app/` par la nouvelle version, puis redémarre le conteneur `foyer`. Ta configuration (`foyer-data/`) n'est pas touchée. |
+| Foyer | Automatique : redémarre le conteneur `foyer` (voir ci-dessous). Ta configuration (`foyer-data/`) n'est jamais touchée. |
 
 Après une mise à jour de Foyer, l'application installée peut afficher l'ancienne version une fois :
 ferme-la et rouvre-la.
+
+### Mise à jour automatique de Foyer
+
+À chaque démarrage, le conteneur `foyer` regarde le dernier commit de la branche `main` sur GitHub
+(`Rycrem/Foyer`) avant de lancer le serveur :
+
+- même version : il démarre tout de suite ;
+- nouvelle version : il télécharge le dossier `app/`, vérifie qu'il est complet et sans erreur,
+  puis remplace `server.js`, `maj.js` et `public/` (quelques secondes) ;
+- GitHub injoignable ou vérification en échec : il démarre sur la version déjà installée.
+
+Pour mettre à jour : **Docker > Conteneurs > `foyer` > Redémarrer** (ou `docker compose restart foyer`).
+Un redémarrage du NAS fait la même chose. Le journal du conteneur affiche une ligne `[maj]` :
+`code mis à jour vers …`, `déjà à jour …` ou `mise à jour impossible …`.
+
+**À faire une seule fois** pour l'activer :
+
+1. Copie le nouveau dossier `app/` (avec `app/maj.js`) dans `/volume1/docker/app`, comme une mise à jour manuelle.
+2. Dans `docker-compose.yml`, bloc `foyer`, remplace la ligne `command:` par :
+   ```yaml
+       command: sh -c "node /app/maj.js; exec node /app/server.js"
+   ```
+   Le dossier `./app` doit être monté sur `/app` **sans** `:ro` (le conteneur doit pouvoir y écrire).
+   S'il est monté ailleurs, remplace `/app` par ce chemin dans la commande.
+3. Relance le projet `foyer` dans Docker (ou `docker compose up -d foyer`).
+
+Réglages facultatifs dans `.env` (voir l'[Annexe A](#a-variables-du-fichier-env)) : `MAJ_AUTO=non` fige la
+version actuelle, `CODE_BRANCH` suit une autre branche (pour tester une modification avant de la fusionner).
+
+Ce qui ne se met **pas** à jour tout seul : `docker-compose.yml`, `.env` et les images (Home Assistant,
+go2rtc, Node.js). Si une modification de Foyer en a besoin, ce sera dit dans la PR.
 
 ### Sauvegarder
 
@@ -574,6 +605,8 @@ tous les appareils d'un coup : supprime `foyer-data/sessions.json` et redémarre
 | Point rouge « Hors ligne » | Home Assistant arrêté, ou jeton supprimé dans HA | Vérifie le conteneur ; sinon **Réglages > Relier un autre compte** |
 | « Mot de passe incorrect » alors qu'il est bon | `.env` modifié sans redémarrer `foyer` | Redémarre `foyer` |
 | « Trop d'essais » | 8 erreurs de suite | Attends 15 minutes |
+| Journal `[maj] mise à jour impossible` | GitHub injoignable depuis le NAS, ou nouvelle version incomplète | Foyer tourne sur la version déjà installée ; il réessaiera au prochain redémarrage |
+| La mise à jour automatique ne se fait pas | Ancienne ligne `command:`, ou `./app` monté en `:ro` | Vérifie le bloc `foyer` du compose (section 11) |
 | QR code Tuya qui ne s'affiche pas | Le NAS n'a pas accès à Internet, ou bloqueur de contenu | Désactive le bloqueur pour ton adresse ; le texte du QR s'affiche à la place |
 | « Installation impossible » pour HACS | Le NAS n'atteint pas GitHub, ou volume `/ha-config` absent | Vérifie la ligne `./homeassistant:/ha-config` du compose, puis réessaie |
 | Le tunnel Cloudflare reste « Down » | Jeton mal copié, ou bloc `cloudflared` encore commenté | Vérifie `TUNNEL_TOKEN` et le compose, regarde le journal de `cloudflared` |
@@ -603,6 +636,8 @@ la connexion à Home Assistant, chaque routine déclenchée et les échecs de co
 | `HA_URL` | oui | Adresse de Home Assistant vue par Foyer (`http://127.0.0.1:8123`) |
 | `HA_TOKEN` | non | Jeton Home Assistant manuel ; vide = celui créé par l'assistant |
 | `NOTIFY_SERVICE` | non | Service de notification push (ex. `notify.mobile_app_pixel_8`) |
+| `MAJ_AUTO` | non | `non` désactive la mise à jour automatique de Foyer au démarrage (par défaut : `oui`) |
+| `CODE_BRANCH` | non | Branche GitHub suivie par la mise à jour automatique (par défaut : `main`) |
 | `TUNNEL_TOKEN` | option A | Jeton du tunnel Cloudflare |
 | `DUCKDNS_SUBDOMAIN` | option B | Nom DuckDNS, sans `.duckdns.org` |
 | `DUCKDNS_TOKEN` | option B | Token DuckDNS |
@@ -624,6 +659,8 @@ la connexion à Home Assistant, chaque routine déclenchée et les échecs de co
 ├── README.md               ce guide
 ├── app/
 │   ├── server.js           serveur Foyer (Node.js, sans dépendance)
+│   ├── maj.js              mise à jour automatique au démarrage
+│   ├── .version            créé par maj.js : version installée
 │   └── public/             application installable (interface, icônes)
 ├── go2rtc/go2rtc.yaml      caméras RTSP
 ├── homeassistant/          créé au 1er démarrage : configuration Home Assistant
