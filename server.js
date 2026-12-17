@@ -76,6 +76,11 @@ function writeJSON(file, data) {
 const sessions = new Map(Object.entries(readJSON(SESSIONS_FILE, {})));
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const failures = new Map(); // ip -> {n, until}
+// L'IP vient d'en-têtes (CF-Connecting-IP, X-Forwarded-For) que le client peut inventer s'il
+// n'est pas passé par Cloudflare : en changeant d'en-tête à chaque essai, il contournerait la
+// limite par IP. Ce compteur global, toutes IP confondues, borne donc le nombre d'essais.
+const GLOBAL_MAX_FAILURES = 50;
+let globalFailures = { n: 0, until: 0 };
 
 function saveSessions() {
   const now = Date.now();
@@ -653,12 +658,14 @@ async function handleApi(req, res, url) {
   if (p === '/api/login' && req.method === 'POST') {
     const ip = clientIp(req), f = failures.get(ip);
     if (f && f.n >= 8 && f.until > Date.now()) return send(res, 429, { error: 'Trop d\'essais' });
+    if (globalFailures.n >= GLOBAL_MAX_FAILURES && globalFailures.until > Date.now()) return send(res, 429, { error: 'Trop d\'essais' });
     if (PW_IS_EXAMPLE) return send(res, 403, { error: 'Le mot de passe est encore celui d\'exemple. Choisis le tien dans le fichier .env (APP_PASSWORD), puis redémarre le conteneur foyer.' });
     const body = await readBody(req, 4096).catch(() => ({}));
     const ok = APP_PASSWORD && crypto.timingSafeEqual(hash(body.password || ''), hash(APP_PASSWORD));
     if (!ok) {
       const n = (f && f.until > Date.now() ? f.n : 0) + 1;
       failures.set(ip, { n, until: Date.now() + 15 * 60000 });
+      globalFailures = { n: (globalFailures.until > Date.now() ? globalFailures.n : 0) + 1, until: Date.now() + 15 * 60000 };
       log('Échec de connexion depuis', ip);
       await new Promise((r) => setTimeout(r, 600));
       return send(res, 401, { error: 'Mot de passe incorrect' });
