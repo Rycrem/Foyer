@@ -13,6 +13,21 @@ Home Assistant et ajoute les marques à ta place.
 
 Durée : environ 1 h 30 la première fois.
 
+<p align="center">
+  <img src="docs/images/accueil.png" alt="Accueil de Foyer sur ordinateur : résumé de la maison, chauffage, pièces" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/mobile-accueil.png" alt="Accueil sur téléphone" width="190"><br><sub>Accueil</sub></td>
+    <td align="center"><img src="docs/images/mobile-appareils.png" alt="Appareils sur téléphone" width="190"><br><sub>Appareils</sub></td>
+    <td align="center"><img src="docs/images/mobile-routines.png" alt="Routines sur téléphone" width="190"><br><sub>Routines</sub></td>
+    <td align="center"><img src="docs/images/mobile-cameras.png" alt="Caméras sur téléphone" width="190"><br><sub>Caméras</sub></td>
+  </tr>
+</table>
+
+<sub>Captures prises avec la simulation intégrée à Foyer (appareils et caméras fictifs), en thème clair sur ordinateur et sombre sur téléphone.</sub>
+
 ---
 
 ## Sommaire
@@ -38,31 +53,9 @@ Durée : environ 1 h 30 la première fois.
 
 ## 1. Comment ça fonctionne
 
-```
-  Téléphone / ordinateur, n'importe où
-  (navigateur ou application installée)
-              │
-              │  https://maison.ton-domaine.fr   ← un lien, rien à installer
-              ▼
-  ┌───────────────────────────── NAS UGREEN ─────────────────────────────┐
-  │                                                                       │
-  │  Cloudflare Tunnel           ou    Nginx Proxy Manager (HTTPS)         │
-  │        │                                   │                          │
-  │        └──────────────┬────────────────────┘                          │
-  │                       ▼                                               │
-  │              Foyer  (port 8088, mot de passe)                          │
-  │              • interface et application installable                    │
-  │              • assistant d'installation (compte HA, marques, HACS)     │
-  │              • routines 24 h/24                                       │
-  │              • relais des images des caméras                           │
-  │                       │ 127.0.0.1 (interne au NAS)                     │
-  │          ┌────────────┴─────────────┐                                 │
-  │          ▼                          ▼                                 │
-  │   Home Assistant (8123)        go2rtc (1984)                           │
-  │   Tuya · Tapo · Blink ·        caméras RTSP                            │
-  │   litière · 3 000 marques                                             │
-  └───────────────────────────────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="Schéma : le téléphone passe par Cloudflare Tunnel ou Nginx Proxy Manager pour atteindre Foyer sur le NAS, qui pilote Home Assistant et go2rtc" width="760">
+</p>
 
 - **Home Assistant** parle à toutes les marques. Tu n'as pas besoin d'ouvrir son interface : Foyer le pilote.
 - **Foyer** est l'interface de tous les jours : pièces, noms, groupes, routines, caméras, ajout de marques.
@@ -302,6 +295,8 @@ la page de connexion de Foyer s'affiche avec le cadenas HTTPS.
 1. Ouvre ton lien HTTPS et connecte-toi avec ton `APP_PASSWORD`.
 2. Un bandeau indique « Home Assistant n'est pas encore relié » (une simulation s'affiche en attendant).
    Touche **Relier Home Assistant** (aussi dans **Réglages**).
+
+   <img src="docs/images/reglages.png" alt="Réglages de Foyer : connexion, Home Assistant, marques et intégrations, HACS" width="85%">
 3. Au tout premier démarrage, Home Assistant met une à deux minutes à être prêt. Si Foyer
    l'indique, patiente et touche **Réessayer**.
 4. Foyer te propose de **créer ton compte Home Assistant** : prénom, identifiant, mot de passe.
@@ -327,6 +322,10 @@ Tout se passe dans Foyer : **Appareils > Ajouter une marque** (suggestions), ou 
 Marques et intégrations** pour la liste complète, la recherche et les marques déjà installées.
 Foyer affiche les mêmes formulaires que Home Assistant, en français. Une fois une marque
 ajoutée, ses appareils arrivent dans **Appareils**, filtre **Non placés**.
+
+<p align="center">
+  <img src="docs/images/ajouter-une-marque.png" alt="Formulaire d'ajout de la marque Tuya / Smart Life dans Foyer" width="85%">
+</p>
 
 ### 7.1 Thermomètres / déshumidificateurs Tuya (et litière Tuya)
 
@@ -414,6 +413,10 @@ Dès qu'un thermostat existe, la carte **Chauffage de la maison** s'affiche en h
 - **Programme** : les créneaux communs, un jeu pour la semaine (L à V) et un pour le week-end (S, D), avec la liste des pièces qui les suivent et leur **écart** (−0,5 °C pour une chambre plus fraîche, par exemple). Une pièce décochée garde son propre programme ;
 - **Régler par pièce** : une grande jauge pour choisir une consigne, « garder les écarts » ou « même partout », pendant « jusqu'au prochain créneau », « 3 h » ou « jusqu'à nouvel ordre », et un interrupteur par pièce.
 
+<p align="center">
+  <img src="docs/images/mobile-programme-chauffage.png" alt="Programme de chauffage de la maison : créneaux semaine et week-end, pièces qui suivent le programme" width="300">
+</p>
+
 Un réglage fait sur la tuile d'une pièce reste prioritaire jusqu'au prochain créneau. Un réglage de la maison efface les réglages des pièces. Pour qu'un thermostat suive ou quitte la maison, ouvre-le (⋯) et choisis **Programme : celui de la maison / programme propre**.
 
 À la première ouverture de cette version, Foyer crée le programme de la maison à partir des créneaux de ton premier thermostat. Ce thermostat le suit donc tout de suite, sans rien changer à son fonctionnement.
@@ -456,6 +459,10 @@ La connexion reste active 90 jours sur chaque appareil. Pour la famille : donne-
 
 ## 9. Construire ton tableau de bord
 
+<p align="center">
+  <img src="docs/images/personnaliser.png" alt="Mode personnalisation : tuiles déplaçables et redimensionnables, pièces réordonnables" width="85%">
+</p>
+
 | Je veux… | Où |
 |---|---|
 | Renommer un appareil, changer son icône | **Appareils** > touche le nom de l'appareil |
@@ -479,9 +486,17 @@ Idées de routines :
 
 Les routines tournent sur le NAS : elles fonctionnent même quand personne n'a l'application ouverte.
 
+<p align="center">
+  <img src="docs/images/routines.png" alt="Liste des routines et des thermostats" width="85%">
+</p>
+
 ---
 
 ## 10. Caméras, Blink et notifications
+
+<p align="center">
+  <img src="docs/images/cameras.png" alt="Page Caméras : caméras RTSP en direct et dernière image Blink" width="85%">
+</p>
 
 ### Caméras Blink
 
@@ -491,16 +506,32 @@ et, dans le plein écran, **Enregistrer un clip**. L'image se met aussi à jour 
 Limites de Blink, quelle que soit l'application : pas de direct vidéo hors de l'appli Blink,
 et chaque photo consomme de la batterie. Évite les routines qui prennent une photo toutes les minutes.
 
-### Caméras RTSP (Tapo C200, Reolink, Imou…)
+### Caméras ONVIF (Tapo C200, Reolink, Imou…) : la méthode simple
 
-1. Active le flux RTSP sur la caméra. Pour une Tapo : appli Tapo > caméra > réglages > **Paramètres avancés** > **Compte de la caméra** (crée un identifiant et un mot de passe propres à la caméra).
+1. Dans l'appli de la caméra, active l'**ONVIF** (ou le compte de la caméra) avec un identifiant et un
+   mot de passe simples (lettres et chiffres). Pour une Tapo : appli Tapo > caméra > réglages >
+   **Paramètres avancés** > **Compte de la caméra**.
+2. Dans Foyer : **Caméras** > **Caméra ONVIF**. Foyer cherche les caméras sur le réseau de la maison ;
+   choisis la tienne, ou tape son adresse IP (ajoute `:port` seulement si l'appli indique un port ONVIF).
+3. Saisis l'identifiant et le mot de passe ONVIF, puis **Se connecter**.
+4. Choisis le flux : **Haute qualité**, ou **Économe** (ménage le processeur du NAS et passe mieux en 4G).
+   Donne un nom, puis **Ajouter la caméra**.
+
+Foyer déclare lui-même le flux dans go2rtc : rien à modifier à la main. Rien n'est ouvert vers Internet,
+le NAS lit la caméra sur ton réseau.
+
+### Caméras RTSP : flux manuel
+
+Si la caméra ne parle pas ONVIF :
+
+1. Active le flux RTSP sur la caméra (même réglage **Compte de la caméra** pour une Tapo).
 2. Ouvre `go2rtc/go2rtc.yaml` (Fichiers, à distance ou non) et ajoute la caméra sous `streams:` :
    ```yaml
    streams:
      salon: rtsp://identifiant:motdepasse@192.168.1.50:554/stream1
    ```
 3. Redémarre le conteneur `go2rtc`.
-4. Dans Foyer : **Caméras** > **Ajouter un flux** > type **Vidéo MJPEG**, adresse :
+4. Dans Foyer : **Caméras** > **Flux manuel** > type **Vidéo MJPEG**, adresse :
    `http://127.0.0.1:1984/api/stream.mjpeg?src=salon`
 
 Le flux passe par le NAS : il reste visible depuis l'extérieur sans exposer la caméra.
