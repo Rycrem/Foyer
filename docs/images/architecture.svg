@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6473"/></marker>
+  </defs>
+  <rect width="900" height="620" rx="18" fill="#eceff3"/>
+
+  <!-- Clients -->
+  <rect x="250" y="24" width="400" height="66" rx="14" fill="#ffffff" stroke="#d5dae1"/>
+  <text x="450" y="52" text-anchor="middle" font-size="17" font-weight="700" fill="#151a22">Téléphone / ordinateur, n'importe où</text>
+  <text x="450" y="74" text-anchor="middle" font-size="13" fill="#5b6473">navigateur ou application installée (PWA)</text>
+
+  <line x1="450" y1="90" x2="450" y2="150" stroke="#5b6473" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="470" y="104" width="250" height="28" rx="14" fill="#fff1e0"/>
+  <text x="595" y="123" text-anchor="middle" font-size="13" font-family="'JetBrains Mono', Consolas, monospace" fill="#b45f06">https://maison.ton-domaine.fr</text>
+
+  <!-- NAS -->
+  <rect x="30" y="156" width="840" height="440" rx="18" fill="#f7f8fa" stroke="#9aa3b0" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="54" y="186" font-size="14" font-weight="700" fill="#5b6473" letter-spacing="1">NAS UGREEN</text>
+
+  <rect x="200" y="200" width="220" height="56" rx="12" fill="#ffffff" stroke="#d5dae1"/>
+  <text x="310" y="226" text-anchor="middle" font-size="15" font-weight="600" fill="#151a22">Cloudflare Tunnel</text>
+  <text x="310" y="245" text-anchor="middle" font-size="12" fill="#5b6473">option A</text>
+  <text x="450" y="233" text-anchor="middle" font-size="13" fill="#5b6473">ou</text>
+  <rect x="480" y="200" width="220" height="56" rx="12" fill="#ffffff" stroke="#d5dae1"/>
+  <text x="590" y="226" text-anchor="middle" font-size="15" font-weight="600" fill="#151a22">Nginx Proxy Manager</text>
+  <text x="590" y="245" text-anchor="middle" font-size="12" fill="#5b6473">option B (HTTPS)</text>
+
+  <line x1="310" y1="256" x2="420" y2="290" stroke="#5b6473" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="590" y1="256" x2="480" y2="290" stroke="#5b6473" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Foyer -->
+  <rect x="230" y="294" width="440" height="140" rx="16" fill="#fff7ee" stroke="#f08a00" stroke-width="2.5"/>
+  <text x="450" y="324" text-anchor="middle" font-size="19" font-weight="700" fill="#151a22">Foyer <tspan font-size="13" font-weight="500" fill="#5b6473">port 8088, mot de passe</tspan></text>
+  <text x="262" y="352" font-size="13.5" fill="#2b313b">• interface et application installable</text>
+  <text x="262" y="374" font-size="13.5" fill="#2b313b">• assistant d'installation (compte HA, marques, HACS)</text>
+  <text x="262" y="396" font-size="13.5" fill="#2b313b">• routines et thermostats 24 h/24</text>
+  <text x="262" y="418" font-size="13.5" fill="#2b313b">• relais des images des caméras</text>
+
+  <line x1="370" y1="434" x2="250" y2="484" stroke="#5b6473" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="530" y1="434" x2="650" y2="484" stroke="#5b6473" stroke-width="2" marker-end="url(#a)"/>
+  <text x="450" y="468" text-anchor="middle" font-size="12" font-family="'JetBrains Mono', Consolas, monospace" fill="#5b6473">127.0.0.1 (interne au NAS)</text>
+
+  <rect x="70" y="488" width="360" height="86" rx="12" fill="#ffffff" stroke="#d5dae1"/>
+  <text x="250" y="516" text-anchor="middle" font-size="16" font-weight="600" fill="#151a22">Home Assistant <tspan font-size="12" font-weight="500" fill="#5b6473">8123</tspan></text>
+  <text x="250" y="540" text-anchor="middle" font-size="13" fill="#5b6473">Tuya · Tapo · Blink · Heatzy · litière</text>
+  <text x="250" y="560" text-anchor="middle" font-size="13" fill="#5b6473">et plus de 3 000 marques</text>
+
+  <rect x="470" y="488" width="360" height="86" rx="12" fill="#ffffff" stroke="#d5dae1"/>
+  <text x="650" y="516" text-anchor="middle" font-size="16" font-weight="600" fill="#151a22">go2rtc <tspan font-size="12" font-weight="500" fill="#5b6473">1984</tspan></text>
+  <text x="650" y="540" text-anchor="middle" font-size="13" fill="#5b6473">caméras RTSP / ONVIF</text>
+  <text x="650" y="560" text-anchor="middle" font-size="13" fill="#5b6473">(Tapo C200, Reolink, Imou...)</text>
+</svg>
