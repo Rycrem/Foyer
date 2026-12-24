@@ -24,7 +24,7 @@ const PW_IS_EXAMPLE = APP_PASSWORD === 'change-moi-par-une-phrase-longue';
 const NOTIFY_SERVICE = (process.env.NOTIFY_SERVICE || '').trim(); // ex. notify.mobile_app_mon_telephone
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const VERSION = '2026.12.15';
+const VERSION = '2026.12.24';
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 const HA_FILE = path.join(DATA_DIR, 'homeassistant.json');   // jeton créé par l'assistant d'installation

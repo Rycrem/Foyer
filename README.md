@@ -471,6 +471,8 @@ La connexion reste active 90 jours sur chaque appareil. Pour la famille : donne-
 | Déplacer ou agrandir une tuile | **Personnaliser** : glisser-déposer (ordinateur) ou flèches ; bouton taille |
 | Ajouter des infos sur une tuile | **Personnaliser** > crayon de la tuile > coche les capteurs ou boutons à afficher |
 | Piloter plusieurs appareils d'un coup | **Appareils** > **Nouveau groupe** |
+| Éteindre ou allumer toutes les lumières | **Accueil** > touche le nombre de lumières allumées (s'il y en a une allumée, tout s'éteint) |
+| Lire une valeur précise sur un graphique | Glisse le doigt dessus : la mesure et son heure s'affichent |
 | Automatiser | **Routines** > **Nouvelle routine** |
 | Avoir un bouton sur l'accueil | Une routine **sans déclencheur** devient un bouton sur l'accueil |
 

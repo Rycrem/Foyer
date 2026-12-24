@@ -122,6 +122,9 @@ code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
 .sum.warn .ic, .sum.warn b { color: var(--warn); }
 .sum.good .ic { color: var(--good); }
 .sum.lit .ic { color: var(--accent); }
+button.sum { text-align: left; border: 1px solid var(--line); background: var(--surface); }
+button.sum:hover { border-color: var(--accent); }
+button.sum span { color: var(--accent-ink); font-weight: 600; }
 
 .quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -4px 0; padding: 4px 0; }
 .quick-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px 9px 11px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 14px; white-space: nowrap; }
@@ -213,6 +216,11 @@ code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
 .chart .dot { fill: var(--cool); stroke: var(--surface); stroke-width: 2; }
 .big-chart { height: 180px; }
 .big-chart .line { stroke-width: 2.4; }
+.chart-wrap { position: relative; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.scrub-line, .scrub-dot, .scrub-tip { position: absolute; pointer-events: none; }
+.scrub-line { top: 0; bottom: 0; width: 1px; background: var(--muted); }
+.scrub-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+.scrub-tip { bottom: calc(100% + 6px); padding: 4px 8px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
 .chart-empty { color: var(--muted); font-size: 12px; }
 
 /* ---------- panneaux */
