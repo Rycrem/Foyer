@@ -10,6 +10,7 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* indisponible */ } };
 
@@ -18,7 +19,7 @@
     states: {}, registry: {}, cfg: null, backend: null, health: null,
     view: lsGet('foyer.view') || 'home', room: lsGet('foyer.room') || 'all',
     edit: false, sheet: null, banner: null, logs: [], toasts: [], hist: {},
-    filter: 'all', search: '', installEvt: null, drag: null, connected: true,
+    charts: {}, filter: 'all', search: '', installEvt: null, drag: null, connected: true,
     fed: {}, feedArm: null
   };
 
@@ -473,9 +474,11 @@
       grid += '<text x="' + L + '" y="' + (H - 4) + '" class="axis">il y a ' + hrs + ' h</text>' +
         '<text x="' + R + '" y="' + (H - 4) + '" text-anchor="end" class="axis">maintenant</text>';
     }
-    return '<svg class="chart ' + (opt.cls || '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Historique">' +
+    // Position de chaque mesure (en fraction du dessin), pour la lecture au doigt.
+    S.charts[opt.key] = { pts, unit: opt.unit, at: pts.map((p) => [X(p[0]) / W, Y(p[1]) / H]) };
+    return '<div class="chart-wrap" data-chart="' + esc(opt.key) + '"><svg class="chart ' + (opt.cls || '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Historique">' +
       grid + '<path d="' + area + '" class="area"/><path d="' + line + '" class="line" vector-effect="non-scaling-stroke"/>' +
-      (opt.full ? '<circle cx="' + X(last[0]).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="4" class="dot"/>' : '') + '</svg>';
+      (opt.full ? '<circle cx="' + X(last[0]).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="4" class="dot"/>' : '') + '</svg></div>';
   }
 
   /* ------------------------------------------------------------------ rendu : tuiles */
@@ -868,7 +871,7 @@
         main = '<div class="tile-value">' + esc(n.v) + '<small>' + esc(n.unit) + '</small></div><div class="tile-name">' + esc(nameOf(id)) + '</div>';
         if (size !== 's' || true) {
           const pts = getHist(id, 24);
-          main += '<div class="tile-spark">' + chartSVG(pts, { w: 200, h: 34, cls: 'spark' }) + '</div>';
+          main += '<div class="tile-spark">' + chartSVG(pts, { w: 200, h: 34, cls: 'spark', key: 'tuile:' + id, unit: n.unit }) + '</div>';
         }
       } else if (isFeeder(id)) {
         main = '<div class="tile-name">' + esc(nameOf(id)) + '</div><div class="tile-state">' + esc(fmtState(id)) + '</div>' +
@@ -939,12 +942,13 @@
     };
     const t = avg('temperature'), h = avg('humidity');
     const lights = ids.filter((i) => i.startsWith('light.') && isOn(i)).length;
+    const hasLights = ids.some((i) => i.startsWith('light.'));
     const litter = ids.find((i) => attrs(i).icon_hint === 'litter' || (/liti[eè]re|litter/.test(i) && i.startsWith('sensor.') && !attrs(i).unit_of_measurement));
     const bin = ids.find((i) => /liti[eè]re|litter/.test(i) && /bac|bin|waste/.test(i) && i.startsWith('sensor.'));
     const items = [];
     if (t !== null) items.push(['thermo', nf1.format(t) + ' °C', 'Température moyenne', '']);
     if (h !== null) items.push(['droplet', Math.round(h) + ' %', 'Humidité moyenne', h > 65 ? 'warn' : h < 35 ? 'warn' : 'good']);
-    items.push(['bulb', lights ? lights + ' allumée' + (lights > 1 ? 's' : '') : 'Aucune', 'Lumières', lights ? 'lit' : '']);
+    items.push(['bulb', lights ? lights + ' allumée' + (lights > 1 ? 's' : '') : 'Aucune allumée', !hasLights ? 'Lumières' : lights ? 'Tout éteindre' : 'Tout allumer', lights ? 'lit' : '', hasLights ? 'lights-all' : '']);
     const alarm = ids.find((i) => i.startsWith('alarm_control_panel.'));
     if (alarm) {
       const a = st(alarm).state;
@@ -954,7 +958,10 @@
       const b = bin ? numberOf(bin) : null;
       items.push(['cat', st(litter).state, b !== null ? 'Litière · bac ' + Math.round(b) + ' %' : 'Litière', b !== null && b > 80 ? 'warn' : '']);
     }
-    return '<div class="summary">' + items.map((x) => '<div class="sum ' + x[3] + '">' + ic(x[0]) + '<div><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div></div>').join('') + '</div>';
+    return '<div class="summary">' + items.map((x) => {
+      const tag = x[4] ? 'button' : 'div';
+      return '<' + tag + ' class="sum ' + x[3] + '"' + (x[4] ? ' data-act="' + x[4] + '"' : '') + '>' + ic(x[0]) + '<div><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div></' + tag + '>';
+    }).join('') + '</div>';
   }
 
   function quickRoutinesHTML() {
@@ -1236,7 +1243,7 @@
       const hours = sh.hours || 24;
       b += '<div class="field"><div class="lbl-row"><span class="lbl">Historique</span><div class="seg small">' + [6, 24, 72].map((x) =>
         '<button class="seg-btn ' + (hours === x ? 'is-active' : '') + '" data-act="hist-range" data-val="' + x + '">' + (x < 24 ? x + ' h' : x / 24 + ' j') + '</button>').join('') + '</div></div>' +
-        chartSVG(getHist(id, hours), { w: 520, h: 180, full: true, cls: 'big-chart' }) + '</div>';
+        chartSVG(getHist(id, hours), { w: 520, h: 180, full: true, cls: 'big-chart', key: 'fiche:' + id, unit: a.unit_of_measurement || '' }) + '</div>';
     }
 
     b += '<div class="divider"></div><div class="field"><label class="lbl" for="dev-name">Nom affiché</label><input id="dev-name" class="input" value="' + esc(nameOf(id)) + '" data-act-change="rename" data-id="' + esc(id) + '" placeholder="' + esc(a.friendly_name || id) + '"></div>';
@@ -1863,6 +1870,14 @@
     'edit-on'() { S.view = 'home'; S.edit = true; render(true); },
     'edit-off'() { S.edit = false; render(true); },
     toggle(el) { toggle(el.dataset.id); },
+    // Une seule lumière allumée suffit pour que le bouton éteigne tout.
+    async 'lights-all'() {
+      const all = Object.keys(S.states).filter((i) => i.startsWith('light.') && st(i).state !== 'unavailable');
+      const lit = all.filter(isOn);
+      const n = (await Promise.all((lit.length ? lit : all).map((i) => doAction(i, lit.length ? 'turn_off' : 'turn_on')))).filter(Boolean).length;
+      const s = n > 1 ? 's' : '';
+      if (n) toast(n + ' lumière' + s + (lit.length ? ' éteinte' : ' allumée') + s);
+    },
     open(el) { const id = el.dataset.id; if (id.startsWith('thermo:')) return ACTS['thermo-edit']({ dataset: { id: id.slice(7) } }); if (id.startsWith('group:')) return ACTS['group-edit']({ dataset: { id: id.slice(6) } }); if (id.startsWith('cam:')) return ACTS.camera(el); openSheet({ type: 'device', id }); },
     press(el) { doAction(el.dataset.id, 'press'); toast(nameOf(el.dataset.id) + ' : commande envoyée'); },
     'feed-step'(el) {
@@ -2348,6 +2363,50 @@
     };
     document.addEventListener('pointerup', gaugeEnd);
     document.addEventListener('pointercancel', gaugeEnd);
+    // Graphiques : le doigt suit la courbe et affiche la mesure la plus proche.
+    let scrub = null, scrubbed = false;
+    const scrubMove = (ev) => {
+      const { el, c } = scrub, r = el.getBoundingClientRect();
+      if (!scrub.tip) {
+        scrubbed = true;
+        el.insertAdjacentHTML('beforeend', '<i class="scrub-line"></i><i class="scrub-dot"></i><div class="scrub-tip"></div>');
+        scrub.tip = $('.scrub-tip', el);
+      }
+      const fx = (ev.clientX - r.left) / r.width;
+      let i = 0;
+      c.at.forEach((p, k) => { if (Math.abs(p[0] - fx) < Math.abs(c.at[i][0] - fx)) i = k; });
+      const [t, v] = c.pts[i], x = c.at[i][0] * r.width, d = new Date(t);
+      const day = d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('fr-FR', { weekday: 'short' }) + ' ';
+      scrub.tip.innerHTML = '<b>' + esc(nf2.format(v) + ' ' + c.unit) + '</b> ' + esc(day + hhmmOf(t));
+      const w = scrub.tip.offsetWidth;
+      scrub.tip.style.left = Math.max(0, Math.min(r.width - w, x - w / 2)) + 'px';
+      $('.scrub-line', el).style.left = x + 'px';
+      Object.assign($('.scrub-dot', el).style, { left: x + 'px', top: c.at[i][1] * r.height + 'px' });
+    };
+    document.addEventListener('pointerdown', (ev) => {
+      if (scrub) return;
+      scrubbed = false;
+      const el = ev.target.closest && ev.target.closest('[data-chart]');
+      if (!el || ev.button > 0 || S.edit) return;
+      scrub = { el, id: ev.pointerId, x: ev.clientX, c: S.charts[el.dataset.chart] };
+      S.dragging = true;
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* */ }
+      if (!el.closest('.tile')) scrubMove(ev);
+    });
+    document.addEventListener('pointermove', (ev) => {
+      if (scrub && ev.pointerId === scrub.id && (scrub.tip || Math.abs(ev.clientX - scrub.x) > 6)) scrubMove(ev);
+    });
+    const scrubEnd = (ev) => {
+      if (!scrub || ev.pointerId !== scrub.id) return;
+      $$('.scrub-line, .scrub-dot, .scrub-tip', scrub.el).forEach((n) => n.remove());
+      const moved = scrub.tip;
+      scrub = null; S.dragging = false;
+      if (moved) scheduleRender();
+    };
+    document.addEventListener('pointerup', scrubEnd);
+    document.addEventListener('pointercancel', scrubEnd);
+    // Un glissement sur le graphique d'une tuile ne doit pas ouvrir sa fiche.
+    document.addEventListener('click', (ev) => { if (scrubbed) { scrubbed = false; ev.preventDefault(); ev.stopPropagation(); } }, true);
     document.addEventListener('keydown', (ev) => {
       const g = ev.target.closest && ev.target.closest('[data-gauge]');
       if (!g) return;

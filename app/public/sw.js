@@ -1,7 +1,7 @@
 /* Foyer — service worker : l'interface s'ouvre instantanément et hors connexion.
    Les données (/api) ne sont jamais mises en cache. */
-const CACHE = 'foyer-2026.12.15';
-const V = '?v=2026.12.15';
+const CACHE = 'foyer-2026.12.24';
+const V = '?v=2026.12.24';
 const SHELL = ['./', 'index.html', 'app.css' + V, 'app.js' + V, 'engine.js' + V, 'sim.js' + V, 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
